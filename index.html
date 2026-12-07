@@ -1,112 +1,183 @@
-<!-- Biểu đồ 2: dán toàn bộ đoạn này vào khối "HTML tùy chỉnh / Custom HTML / Embed". Không cần thư viện ngoài. -->
-<div class="mk2" id="mk2-root">
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ngưỡng lưu lượng tại Kratie – dòng chảy ngược vào Biển Hồ</title>
 <style>
-.mk2{position:relative;max-width:680px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a}
-.mk2 svg{width:100%;height:auto;display:block}
-.mk2 .th{font-size:14px;font-weight:600;fill:#1a1a1a}
-.mk2 .ts{font-size:12px;fill:#555}
-.mk2 .cap{font-size:13px;color:#555;text-align:center;margin:4px 0 8px}
-.mk2 .hint{font-size:12px;color:#777;text-align:center;margin:0 0 8px}
-.mk2 [data-tip]{cursor:pointer}
-.mk2 .dot{transform-box:fill-box;transform-origin:center;transition:transform .15s}
-.mk2 .dot:hover{transform:scale(1.35)}
-.mk2 .grp{transition:opacity .25s}
-.mk2 .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 8px}
-.mk2 button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid #bbb;border-radius:6px;background:#fff;color:#1a1a1a;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.mk2 button:hover{border-color:#777}
-.mk2 button[aria-pressed="false"]{opacity:.5}
-.mk2 .sw{width:10px;height:10px;border-radius:50%;display:inline-block}
-.mk2 .tip{position:absolute;left:0;top:0;pointer-events:none;background:#1a1a1a;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:6px;width:max-content;max-width:240px;opacity:0;transition:opacity .12s;z-index:5}
-@media (prefers-reduced-motion:reduce){.mk2 .dot,.mk2 .grp{transition:none}}
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#fff;overflow:hidden}
+  body{
+    font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  }
+
+  /* Khung chính: chiếm trọn khung nhúng, căn giữa cả ngang lẫn dọc */
+  .mk2{
+    position:relative;
+    width:100%;
+    height:100vh;          /* dự phòng cho trình duyệt cũ */
+    height:100dvh;         /* chiều cao thực của iframe / màn hình */
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:clamp(6px,2vmin,20px) clamp(6px,2.5vw,28px);
+  }
+
+  .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 6px;flex:0 0 auto}
+  button{
+    font:inherit;font-size:clamp(12px,1.6vmin + 6px,15px);
+    padding:6px 12px;border:1px solid #bbb;border-radius:6px;background:#fff;color:#1a1a1a;
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  button:hover{border-color:#777}
+  button[aria-pressed="false"]{opacity:.5}
+  .sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+  .hint,.cap{text-align:center;margin:0;flex:0 0 auto;max-width:900px}
+  .hint{font-size:clamp(11px,1.3vmin + 5px,13px);color:#777;margin-bottom:4px}
+  .cap{font-size:clamp(12px,1.4vmin + 6px,15px);color:#555;margin-top:4px}
+
+  /* Vùng biểu đồ: giãn hết phần còn lại, SVG tự "meet" (vừa khít, giữ tỉ lệ, nằm giữa) */
+  .plot{position:relative;flex:1 1 auto;width:100%;min-height:160px}
+  .plot svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+
+  .th{font-weight:600;fill:#1a1a1a}
+  .ts{fill:#555}
+  [data-tip]{cursor:pointer}
+  .dot{transform-box:fill-box;transform-origin:center;transition:transform .15s}
+  .dot:hover{transform:scale(1.35)}
+  .grp{transition:opacity .25s}
+
+  /* Màn hình hẹp (điện thoại): phóng chữ trong SVG để vẫn đọc được khi biểu đồ bị thu nhỏ */
+  @media (max-width:600px){
+    .hint{display:none}
+  }
+  @media (max-width:600px) and (min-height:420px){
+    .hint{display:block}
+  }
+  /* Khung rất thấp (ví dụ card nằm ngang): bỏ dòng hướng dẫn để dành chỗ cho biểu đồ */
+  @media (max-height:340px){
+    .hint{display:none}
+  }
+
+  .tip{
+    position:absolute;left:0;top:0;pointer-events:none;background:#1a1a1a;color:#fff;
+    font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:6px;
+    width:max-content;max-width:min(260px,85vw);opacity:0;transition:opacity .12s;z-index:5;
+  }
+  @media (prefers-reduced-motion:reduce){.dot,.grp{transition:none}}
 </style>
+</head>
+<body>
+<div class="mk2" id="mk2-root">
 
-<div class="ctl">
-  <button type="button" id="mk2-base-btn" aria-pressed="true"><span class="sw" style="background:#888780"></span>Giai đoạn nền</button>
-  <button type="button" id="mk2-after-btn" aria-pressed="true"><span class="sw" style="background:#D85A30"></span>Sau 2010</button>
+  <div class="ctl">
+    <button type="button" id="mk2-base-btn" aria-pressed="true"><span class="sw" style="background:#888780"></span>Giai đoạn nền</button>
+    <button type="button" id="mk2-after-btn" aria-pressed="true"><span class="sw" style="background:#D85A30"></span>Sau 2010</button>
+  </div>
+  <p class="hint">Bấm nút để ẩn/hiện từng giai đoạn; rê chuột hoặc chạm vào chấm tròn để xem chi tiết</p>
+
+  <div class="plot">
+    <svg id="mk2-svg" viewBox="0 0 680 320" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="Ngưỡng lưu lượng tại Kratie: bắt đầu đảo dòng tăng từ 3.200 lên 7.200 m³/s; dòng chảy vào hồ dừng khi lưu lượng giảm tới 28.500 (nền) và 34.500 m³/s (sau 2010)"></svg>
+  </div>
+
+  <p class="cap">Ngưỡng lưu lượng tại Kratie (Campuchia) cho dòng chảy ngược vào Biển Hồ.</p>
+
+  <div class="tip" id="mk2-tip" role="tooltip"></div>
 </div>
-<p class="hint">Bấm nút để ẩn/hiện từng giai đoạn; rê chuột hoặc chạm vào chấm tròn để xem chi tiết</p>
-
-<svg viewBox="0 0 680 350" role="img" aria-label="Ngưỡng lưu lượng tại Kratie: bắt đầu đảo dòng tăng từ 3.200 lên 7.200 m³/s; dòng chảy vào hồ dừng khi lưu lượng giảm tới 28.500 (nền) và 34.500 m³/s (sau 2010)">
-  <line x1="40" y1="60" x2="40" y2="262" stroke="#e7e7e7"/>
-  <line x1="185" y1="60" x2="185" y2="262" stroke="#e7e7e7"/>
-  <line x1="330" y1="60" x2="330" y2="262" stroke="#e7e7e7"/>
-  <line x1="475" y1="60" x2="475" y2="262" stroke="#e7e7e7"/>
-  <line x1="620" y1="60" x2="620" y2="262" stroke="#e7e7e7"/>
-
-  <text class="th" x="40" y="40">Ngưỡng bắt đầu đảo dòng vào Biển Hồ</text>
-  <line x1="86" y1="90" x2="144" y2="90" stroke="#b4b2a9" stroke-width="2"/>
-  <g class="grp" id="mk2-base">
-    <circle class="dot" data-tip="Giai đoạn nền: cần lưu lượng trung vị khoảng 3.200 m³/s tại Kratie thì nước bắt đầu chảy ngược vào Biển Hồ." cx="86" cy="90" r="7" fill="#888780"/>
-    <text class="ts" x="86" y="72" text-anchor="middle">3.200</text>
-    <circle class="dot" data-tip="Giai đoạn nền: trước đây dòng chảy vào hồ ngừng khi lưu lượng tại Kratie giảm xuống khoảng 28.500 m³/s." cx="453" cy="200" r="7" fill="#888780"/>
-    <text class="ts" x="453" y="182" text-anchor="middle">28.500</text>
-  </g>
-  <g class="grp" id="mk2-after">
-    <circle class="dot" data-tip="Sau 2010: cần khoảng 7.200 m³/s tại Kratie mới bắt đầu đảo dòng, gần gấp đôi giai đoạn nền." cx="144" cy="90" r="7" fill="#D85A30"/>
-    <text class="ts" x="144" y="116" text-anchor="middle">7.200</text>
-    <circle class="dot" data-tip="Sau 2010: dòng chảy vào hồ dừng ngay khi lưu lượng tại Kratie còn khoảng 34.500 m³/s, lúc sông Mekong vẫn còn khá nhiều nước." cx="540" cy="200" r="7" fill="#D85A30"/>
-    <text class="ts" x="540" y="226" text-anchor="middle">34.500</text>
-  </g>
-  <g class="grp" id="mk2-delta">
-    <text class="ts" x="180" y="94">hơn gấp đôi</text>
-    <text class="ts" x="560" y="204">+6.000</text>
-  </g>
-
-  <text class="th" x="40" y="150">Ngưỡng dòng chảy vào hồ dừng lại (cuối mùa)</text>
-  <line x1="453" y1="200" x2="540" y2="200" stroke="#b4b2a9" stroke-width="2"/>
-
-  <line x1="40" y1="262" x2="620" y2="262" stroke="#c2c2c2"/>
-  <text class="ts" x="40" y="282" text-anchor="middle">0</text>
-  <text class="ts" x="185" y="282" text-anchor="middle">10.000</text>
-  <text class="ts" x="330" y="282" text-anchor="middle">20.000</text>
-  <text class="ts" x="475" y="282" text-anchor="middle">30.000</text>
-  <text class="ts" x="620" y="282" text-anchor="middle">40.000</text>
-  <text class="ts" x="330" y="304" text-anchor="middle">Lưu lượng trung vị tại Kratie (m³/s)</text>
-</svg>
-<p class="cap">Ngưỡng lưu lượng tại Kratie (Campuchia) cho dòng chảy ngược vào Biển Hồ.</p>
-
-<div class="tip" id="mk2-tip" role="tooltip"></div>
 
 <script>
 (function () {
+  var NS = 'http://www.w3.org/2000/svg';
   var root = document.getElementById('mk2-root');
+  var plot = root.querySelector('.plot');
+  var svg = document.getElementById('mk2-svg');
   var tip = document.getElementById('mk2-tip');
   var hideTimer;
 
-  function showTip(el, e) {
-    clearTimeout(hideTimer);
-    tip.textContent = el.getAttribute('data-tip');
-    tip.style.opacity = 1;
-    var r = root.getBoundingClientRect();
-    var x = e.clientX - r.left + 14;
-    var y = e.clientY - r.top + 14;
-    var w = tip.offsetWidth;
-    if (x + w > r.width) x = Math.max(0, r.width - w);
-    tip.style.left = x + 'px';
-    tip.style.top = y + 'px';
-  }
-  function hideTip() { tip.style.opacity = 0; }
-
-  root.addEventListener('pointermove', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-tip]') : null;
-    if (el) showTip(el, e); else hideTip();
-  });
-  root.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-tip]') : null;
-    if (!el) { hideTip(); return; }
-    showTip(el, e);
-    if (e.pointerType !== 'mouse') { hideTimer = setTimeout(hideTip, 3500); }
-  });
-  root.addEventListener('pointerleave', hideTip);
-
-  var base = document.getElementById('mk2-base');
-  var after = document.getElementById('mk2-after');
-  var delta = document.getElementById('mk2-delta');
+  /* ---- Dữ liệu (giữ nguyên nội dung gốc) ---- */
+  var W = 680, X0 = 40, X1 = 620, MAXV = 40000;
+  function xv(v) { return X0 + (X1 - X0) * v / MAXV; }
+  var rows = [
+    { title: 'Ngưỡng bắt đầu đảo dòng vào Biển Hồ', delta: 'hơn gấp đôi',
+      base:  { v: 3200,  lbl: '3.200',  tip: 'Giai đoạn nền: cần lưu lượng trung vị khoảng 3.200 m³/s tại Kratie thì nước bắt đầu chảy ngược vào Biển Hồ.' },
+      after: { v: 7200,  lbl: '7.200',  tip: 'Sau 2010: cần khoảng 7.200 m³/s tại Kratie mới bắt đầu đảo dòng, gần gấp đôi giai đoạn nền.' } },
+    { title: 'Ngưỡng dòng chảy vào hồ dừng lại (cuối mùa)', delta: '+6.000',
+      base:  { v: 28500, lbl: '28.500', tip: 'Giai đoạn nền: trước đây dòng chảy vào hồ ngừng khi lưu lượng tại Kratie giảm xuống khoảng 28.500 m³/s.' },
+      after: { v: 34500, lbl: '34.500', tip: 'Sau 2010: dòng chảy vào hồ dừng ngay khi lưu lượng tại Kratie còn khoảng 34.500 m³/s, lúc sông Mekong vẫn còn khá nhiều nước.' } }
+  ];
+  var ticks = [0, 10000, 20000, 30000, 40000];
   var show = { base: true, after: true };
+  var gBase, gAfter, gDelta;
+
+  function el(tag, attrs, parent, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    (parent || svg).appendChild(n);
+    return n;
+  }
+  function fmt(v) { return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+  /* ---- Vẽ lại biểu đồ theo đúng tỉ lệ khung hiện tại (autofit) ---- */
+  function draw() {
+    var cw = plot.clientWidth || W, ch = plot.clientHeight || 320;
+    // f: hệ số phóng chữ để chữ luôn >= ~11px trên màn hình hẹp
+    var f = Math.min(1.9, Math.max(1, 11.5 / (12 * cw / W)));
+    // H: chiều cao viewBox khớp tỉ lệ khung => biểu đồ lấp đầy màn hình
+    var minH = 250 * f, maxH = W * 1.7;
+    var H = Math.max(minH, Math.min(maxH, W * ch / cw));
+
+    var r = 7 * Math.min(f, 1.5);
+    var fsT = 14 * f, fsS = 12 * f;
+    var t1 = 6 + fsT;                      // baseline tiêu đề 1
+    var axisY = H - (fsS * 2 + 30 * f);    // trục X
+    var S = (axisY - t1) / 2;              // chiều cao mỗi hàng
+    var off = Math.min(Math.max(S * 0.42, r + 22 + fsS), S - (r + 12 + fsS));
+    var gridTop = t1 + 14;
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H.toFixed(1));
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    ticks.forEach(function (t) {
+      el('line', { x1: xv(t), y1: gridTop, x2: xv(t), y2: axisY, stroke: '#e7e7e7' });
+    });
+
+    var gLines = el('g', {});
+    gBase = el('g', { 'class': 'grp' });
+    gAfter = el('g', { 'class': 'grp' });
+    gDelta = el('g', { 'class': 'grp' });
+
+    rows.forEach(function (row, i) {
+      var ty = t1 + S * i, cy = ty + off;
+      el('text', { 'class': 'th', x: X0, y: ty, 'font-size': fsT }, null, row.title);
+      el('line', { x1: xv(row.base.v), y1: cy, x2: xv(row.after.v), y2: cy, stroke: '#b4b2a9', 'stroke-width': 2 * Math.min(f, 1.5) }, gLines);
+      [['base', gBase, '#888780', -1], ['after', gAfter, '#D85A30', 1]].forEach(function (p) {
+        var d = row[p[0]], x = xv(d.v);
+        // vùng chạm lớn hơn cho điện thoại (nằm dưới chấm tròn)
+        el('circle', { 'data-tip': d.tip, cx: x, cy: cy, r: Math.max(r * 2.2, 18), fill: 'transparent' }, p[1]);
+        el('circle', { 'class': 'dot', 'data-tip': d.tip, cx: x, cy: cy, r: r, fill: p[2] }, p[1]);
+        var ly = p[3] < 0 ? cy - r - 8 : cy + r + 4 + fsS;
+        el('text', { 'class': 'ts', x: x, y: ly, 'text-anchor': 'middle', 'font-size': fsS }, p[1], d.lbl);
+      });
+      el('text', { 'class': 'ts', x: xv(row.after.v) + r + 10, y: cy + fsS * 0.35, 'font-size': fsS }, gDelta, row.delta);
+    });
+
+    el('line', { x1: X0, y1: axisY, x2: X1, y2: axisY, stroke: '#c2c2c2' });
+    ticks.forEach(function (t) {
+      el('text', { 'class': 'ts', x: xv(t), y: axisY + 6 + fsS, 'text-anchor': 'middle', 'font-size': fsS }, null, fmt(t));
+    });
+    el('text', { 'class': 'ts', x: (X0 + X1) / 2, y: axisY + 18 + fsS * 2, 'text-anchor': 'middle', 'font-size': fsS }, null, 'Lưu lượng trung vị tại Kratie (m³/s)');
+    update();
+  }
+
+  /* ---- Bật/tắt giai đoạn ---- */
   function update() {
-    base.style.opacity = show.base ? 1 : 0.08;
-    after.style.opacity = show.after ? 1 : 0.08;
-    delta.style.opacity = (show.base && show.after) ? 1 : 0;
+    if (!gBase) return;
+    gBase.style.opacity = show.base ? 1 : 0.08;
+    gAfter.style.opacity = show.after ? 1 : 0.08;
+    gDelta.style.opacity = (show.base && show.after) ? 1 : 0;
   }
   function toggle(btn, key) {
     btn.addEventListener('click', function () {
@@ -118,6 +189,44 @@
   }
   toggle(document.getElementById('mk2-base-btn'), 'base');
   toggle(document.getElementById('mk2-after-btn'), 'after');
+
+  /* ---- Tooltip ---- */
+  function showTip(t, e) {
+    clearTimeout(hideTimer);
+    tip.textContent = t.getAttribute('data-tip');
+    tip.style.opacity = 1;
+    var b = root.getBoundingClientRect();
+    var x = e.clientX - b.left + 14, y = e.clientY - b.top + 14;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > b.width - 6) x = Math.max(6, e.clientX - b.left - w - 14);
+    if (y + h > b.height - 6) y = Math.max(6, e.clientY - b.top - h - 14);
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+  function hideTip() { tip.style.opacity = 0; }
+  function target(e) { return e.target.closest ? e.target.closest('[data-tip]') : null; }
+
+  root.addEventListener('pointermove', function (e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    var t = target(e);
+    if (t) showTip(t, e); else hideTip();
+  });
+  root.addEventListener('pointerdown', function (e) {
+    var t = target(e);
+    if (!t) { hideTip(); return; }
+    showTip(t, e);
+    if (e.pointerType !== 'mouse') hideTimer = setTimeout(hideTip, 3500);
+  });
+  root.addEventListener('pointerleave', hideTip);
+
+  /* ---- Tự vẽ lại khi khung nhúng đổi kích thước ---- */
+  var raf;
+  function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { hideTip(); draw(); }); }
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(plot);
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', schedule);
+  draw();
 })();
 </script>
-</div>
+</body>
+</html>

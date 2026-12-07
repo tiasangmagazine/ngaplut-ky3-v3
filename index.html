@@ -12,19 +12,21 @@
     -webkit-text-size-adjust:100%;text-size-adjust:100%;
   }
 
-  /* Khung chính: chiếm trọn khung nhúng, căn giữa cả ngang lẫn dọc */
+  /* Khung chính: luôn chiếm trọn khung nhúng và căn giữa */
   .mk2{
     position:relative;
     width:100%;
-    height:100vh;          /* dự phòng cho trình duyệt cũ */
-    height:100dvh;         /* chiều cao thực của iframe / màn hình */
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:clamp(6px,2vmin,20px) clamp(6px,2.5vw,28px);
+    max-width:1000px;
+    margin:0 auto;
+    height:100vh;
+    height:100dvh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:clamp(8px,2vmin,18px) clamp(6px,2vw,20px) clamp(6px,1.5vmin,12px);
   }
 
   .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 6px;flex:0 0 auto}
   button{
-    font:inherit;font-size:clamp(12px,1.6vmin + 6px,15px);
+    font:inherit;font-size:14px;line-height:1.2;
     padding:6px 12px;border:1px solid #bbb;border-radius:6px;background:#fff;color:#1a1a1a;
     cursor:pointer;display:inline-flex;align-items:center;gap:6px;
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;
@@ -33,32 +35,26 @@
   button[aria-pressed="false"]{opacity:.5}
   .sw{width:10px;height:10px;border-radius:50%;display:inline-block}
 
-  .hint,.cap{text-align:center;margin:0;flex:0 0 auto;max-width:900px}
-  .hint{font-size:clamp(11px,1.3vmin + 5px,13px);color:#777;margin-bottom:4px}
-  .cap{font-size:clamp(12px,1.4vmin + 6px,15px);color:#555;margin-top:4px}
+  .hint{text-align:center;margin:0 0 4px;flex:0 0 auto;max-width:100%;
+        font-size:12px;color:#777;padding:0 6px}
 
-  /* Vùng biểu đồ: giãn hết phần còn lại, SVG tự "meet" (vừa khít, giữ tỉ lệ, nằm giữa) */
-  .plot{position:relative;flex:1 1 auto;width:100%;min-height:160px}
-  .plot svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+  /* Vùng biểu đồ: giãn hết phần còn lại, SVG vẽ theo đúng kích thước pixel thật */
+  .plot{position:relative;flex:1 1 auto;width:100%;min-height:200px}
+  .plot svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
 
-  .th{font-weight:600;fill:#1a1a1a}
+  .th{font-weight:700;fill:#1a1a1a;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
   .ts{fill:#555}
   [data-tip]{cursor:pointer}
   .dot{transform-box:fill-box;transform-origin:center;transition:transform .15s}
   .dot:hover{transform:scale(1.35)}
   .grp{transition:opacity .25s}
 
-  /* Màn hình hẹp (điện thoại): phóng chữ trong SVG để vẫn đọc được khi biểu đồ bị thu nhỏ */
-  @media (max-width:600px){
-    .hint{display:none}
+  @media (max-width:520px){
+    button{font-size:13px;padding:5px 10px}
+    .hint{font-size:11px}
   }
-  @media (max-width:600px) and (min-height:420px){
-    .hint{display:block}
-  }
-  /* Khung rất thấp (ví dụ card nằm ngang): bỏ dòng hướng dẫn để dành chỗ cho biểu đồ */
-  @media (max-height:340px){
-    .hint{display:none}
-  }
+  /* Khung thấp: bỏ dòng hướng dẫn để dành chỗ cho biểu đồ */
+  @media (max-height:380px){ .hint{display:none} }
 
   .tip{
     position:absolute;left:0;top:0;pointer-events:none;background:#1a1a1a;color:#fff;
@@ -78,7 +74,7 @@
   <p class="hint">Bấm nút để ẩn/hiện từng giai đoạn; rê chuột hoặc chạm vào chấm tròn để xem chi tiết</p>
 
   <div class="plot">
-    <svg id="mk2-svg" viewBox="0 0 680 320" preserveAspectRatio="xMidYMid meet" role="img"
+    <svg id="mk2-svg" preserveAspectRatio="xMidYMid meet" role="img"
          aria-label="Ngưỡng lưu lượng tại Kratie: bắt đầu đảo dòng tăng từ 3.200 lên 7.200 m³/s; dòng chảy vào hồ dừng khi lưu lượng giảm tới 28.500 (nền) và 34.500 m³/s (sau 2010)"></svg>
   </div>
 
@@ -95,8 +91,7 @@
   var hideTimer;
 
   /* ---- Dữ liệu (giữ nguyên nội dung gốc) ---- */
-  var W = 680, X0 = 40, X1 = 620, MAXV = 40000;
-  function xv(v) { return X0 + (X1 - X0) * v / MAXV; }
+  var MAXV = 40000;
   var rows = [
     { title: 'Ngưỡng bắt đầu đảo dòng vào Biển Hồ', delta: 'hơn gấp đôi',
       base:  { v: 3200,  lbl: '3.200',  tip: 'Giai đoạn nền: cần lưu lượng trung vị khoảng 3.200 m³/s tại Kratie thì nước bắt đầu chảy ngược vào Biển Hồ.' },
@@ -118,55 +113,115 @@
   }
   function fmt(v) { return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 
-  /* ---- Vẽ lại biểu đồ theo đúng tỉ lệ khung hiện tại (autofit) ---- */
+  /* Đo độ rộng chữ thật (px) */
+  function measure(str, size, cls) {
+    var t = el('text', { x: 0, y: -100, 'font-size': size, 'class': cls || '' }, null, str);
+    var w = t.getComputedTextLength();
+    svg.removeChild(t);
+    return w;
+  }
+  /* Tự xuống dòng tiêu đề theo độ rộng khả dụng */
+  function wrap(str, size, maxW) {
+    var words = str.split(' '), lines = [], cur = '';
+    words.forEach(function (w) {
+      var test = cur ? cur + ' ' + w : w;
+      if (cur && measure(test, size, 'th') > maxW) { lines.push(cur); cur = w; }
+      else cur = test;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  /* ---- Vẽ theo đúng kích thước pixel của khung (1 đơn vị = 1px) ---- */
   function draw() {
-    var cw = plot.clientWidth || W, ch = plot.clientHeight || 320;
-    // f: hệ số phóng chữ để chữ luôn >= ~11px trên màn hình hẹp
-    var f = Math.min(1.9, Math.max(1, 11.5 / (12 * cw / W)));
-    // H: chiều cao viewBox khớp tỉ lệ khung => biểu đồ lấp đầy màn hình
-    var minH = 250 * f, maxH = W * 1.7;
-    var H = Math.max(minH, Math.min(maxH, W * ch / cw));
+    var cw = Math.max(240, plot.clientWidth || 680);
+    var ch = Math.max(200, plot.clientHeight || 360);
+    var narrow = cw < 520;
 
-    var r = 7 * Math.min(f, 1.5);
-    var fsT = 14 * f, fsS = 12 * f;
-    var t1 = 6 + fsT;                      // baseline tiêu đề 1
-    var axisY = H - (fsS * 2 + 30 * f);    // trục X
-    var S = (axisY - t1) / 2;              // chiều cao mỗi hàng
-    var off = Math.min(Math.max(S * 0.42, r + 22 + fsS), S - (r + 12 + fsS));
-    var gridTop = t1 + 14;
+    var fsT = narrow ? 14 : 16;     // cỡ chữ tiêu đề hàng
+    var fsS = narrow ? 12 : 13;     // cỡ chữ nhãn
+    var r   = narrow ? 6.5 : 8;     // bán kính chấm
+    var lh  = fsT * 1.25;
 
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H.toFixed(1));
+    // Vùng nội dung: rộng tối đa 860px, luôn nằm giữa
+    var maxW = Math.min(cw, 860);
+    var offX = (cw - maxW) / 2;
+    svg.setAttribute('viewBox', '0 0 ' + cw + ' ' + ch);
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    ticks.forEach(function (t) {
-      el('line', { x1: xv(t), y1: gridTop, x2: xv(t), y2: axisY, stroke: '#e7e7e7' });
-    });
+    var halfLast = measure(fmt(MAXV), fsS) / 2;
+    var X0 = offX + Math.max(10, measure('0', fsS) / 2 + 4);
+    var X1 = offX + maxW - (halfLast + 6);
+    function xv(v) { return X0 + (X1 - X0) * v / MAXV; }
+
+    var titleLines = rows.map(function (row) { return wrap(row.title, fsT, maxW - (X0 - offX) - 4); });
+
+    // Chiều cao cần thiết tối thiểu
+    var labelGap = fsS + 8;
+    var rowNeed = titleLines.map(function (L) { return L.length * lh + 6 + labelGap + 2 * r + labelGap + 10; });
+    var bottomNeed = 8 + fsS + 14 + fsS + 4;
+    var topPad = 2;
+    var needed = topPad + rowNeed[0] + rowNeed[1] + bottomNeed;
+
+    // Nếu khung quá thấp: dùng viewBox cao hơn, SVG tự thu nhỏ đều và vẫn căn giữa
+    var H = Math.max(ch, needed);
+    if (H > ch) svg.setAttribute('viewBox', '0 0 ' + cw + ' ' + H);
+    var extra = H - needed;
+    var rowExtra = Math.min(extra * 0.4, 90);
+    var restExtra = extra - rowExtra * 2;
 
     var gLines = el('g', {});
+    var gGrid = el('g', {});
+    var gTitles = el('g', {});
     gBase = el('g', { 'class': 'grp' });
     gAfter = el('g', { 'class': 'grp' });
     gDelta = el('g', { 'class': 'grp' });
 
+    var y = topPad + restExtra * 0.25;
+    var gridTop = null;
     rows.forEach(function (row, i) {
-      var ty = t1 + S * i, cy = ty + off;
-      el('text', { 'class': 'th', x: X0, y: ty, 'font-size': fsT }, null, row.title);
-      el('line', { x1: xv(row.base.v), y1: cy, x2: xv(row.after.v), y2: cy, stroke: '#b4b2a9', 'stroke-width': 2 * Math.min(f, 1.5) }, gLines);
+      var L = titleLines[i];
+      L.forEach(function (line, k) {
+        el('text', { 'class': 'th', x: X0, y: y + fsT + k * lh, 'font-size': fsT }, gTitles, line);
+      });
+      var cy = y + L.length * lh + 6 + rowExtra / 2 + labelGap + r;
+      if (gridTop === null) gridTop = cy - r - labelGap - 4;
+
+      var sw = narrow ? 2 : 2.5;
+      el('line', { x1: xv(row.base.v), y1: cy, x2: xv(row.after.v), y2: cy, stroke: '#b4b2a9', 'stroke-width': sw }, gLines);
+
       [['base', gBase, '#888780', -1], ['after', gAfter, '#D85A30', 1]].forEach(function (p) {
         var d = row[p[0]], x = xv(d.v);
-        // vùng chạm lớn hơn cho điện thoại (nằm dưới chấm tròn)
         el('circle', { 'data-tip': d.tip, cx: x, cy: cy, r: Math.max(r * 2.2, 18), fill: 'transparent' }, p[1]);
         el('circle', { 'class': 'dot', 'data-tip': d.tip, cx: x, cy: cy, r: r, fill: p[2] }, p[1]);
-        var ly = p[3] < 0 ? cy - r - 8 : cy + r + 4 + fsS;
+        var ly = p[3] < 0 ? cy - r - 7 : cy + r + 4 + fsS;
         el('text', { 'class': 'ts', x: x, y: ly, 'text-anchor': 'middle', 'font-size': fsS }, p[1], d.lbl);
       });
-      el('text', { 'class': 'ts', x: xv(row.after.v) + r + 10, y: cy + fsS * 0.35, 'font-size': fsS }, gDelta, row.delta);
+
+      // Nhãn chênh lệch: bên phải chấm "Sau 2010" nếu đủ chỗ, nếu không thì bên trái chấm "Giai đoạn nền"
+      var dw = measure(row.delta, fsS);
+      var xa = xv(row.after.v), xb = xv(row.base.v);
+      var dx, anchor;
+      if (xa + r + 8 + dw <= offX + maxW - 2) { dx = xa + r + 8; anchor = 'start'; }
+      else { dx = xb - r - 8; anchor = 'end'; }
+      el('text', { 'class': 'ts', x: dx, y: cy + fsS * 0.35, 'text-anchor': anchor, 'font-size': fsS }, gDelta, row.delta);
+
+      y = cy + r + labelGap + rowExtra / 2 + 10;
     });
 
+    var axisY = y + restExtra * 0.5;
+
+    ticks.forEach(function (t) {
+      el('line', { x1: xv(t), y1: gridTop, x2: xv(t), y2: axisY, stroke: '#e7e7e7' }, gGrid);
+    });
     el('line', { x1: X0, y1: axisY, x2: X1, y2: axisY, stroke: '#c2c2c2' });
     ticks.forEach(function (t) {
-      el('text', { 'class': 'ts', x: xv(t), y: axisY + 6 + fsS, 'text-anchor': 'middle', 'font-size': fsS }, null, fmt(t));
+      el('text', { 'class': 'ts', x: xv(t), y: axisY + 8 + fsS, 'text-anchor': 'middle', 'font-size': fsS }, null, fmt(t));
     });
-    el('text', { 'class': 'ts', x: (X0 + X1) / 2, y: axisY + 18 + fsS * 2, 'text-anchor': 'middle', 'font-size': fsS }, null, 'Lưu lượng trung vị tại Kratie (m³/s)');
+    el('text', { 'class': 'ts', x: (X0 + X1) / 2, y: axisY + 22 + fsS * 2, 'text-anchor': 'middle', 'font-size': fsS }, null, 'Lưu lượng trung vị tại Kratie (m³/s)');
+
+    // Lưới nằm dưới cùng
+    svg.insertBefore(gGrid, svg.firstChild);
     update();
   }
 
@@ -223,6 +278,7 @@
   if (window.ResizeObserver) new ResizeObserver(schedule).observe(plot);
   window.addEventListener('resize', schedule);
   window.addEventListener('orientationchange', schedule);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
   draw();
 })();
 </script>
